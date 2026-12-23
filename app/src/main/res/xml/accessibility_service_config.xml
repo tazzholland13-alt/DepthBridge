@@ -1,0 +1,7 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:notificationTimeout="0"
+    android:packageNames="com.ss.launcher2"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/accessibility_description" />
