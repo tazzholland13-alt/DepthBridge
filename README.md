@@ -1,10 +1,10 @@
-# DepthBridge v0.2 — Total Launcher ↔ KLWP diagnostic
+# DepthBridge v0.2.1 — Total Launcher ↔ KLWP diagnostic
 
 v0.1 was compiled and tested on a phone: KLWP received 500, but Total Launcher gave no scroll events. v0.2 distinguishes enabled settings, actual service connection, and launcher event delivery. This is not a finished parallax engine.
 
 ## Install
 
-Download the ZIP artifact from the successful Android APK workflow run and extract the debug APK. If Android refuses an upgrade because GitHub runners use different debug signing keys, uninstall the old **DepthBridge only**, install v0.2 and enable its accessibility service again. This does not remove Total Launcher or KLWP settings.
+Download either ZIP artifact and extract its uniquely named APK. Try the regular `DepthBridge-0.2.1.apk` first. If the installation fails, try `DepthBridge-0.2.1-diagnostic.apk` (separate package `dev.depthbridge.diagnostic`) to isolate a lingering package/signature conflict. Do not change Android security settings. Enable only the service for the installed variant. Both have identical diagnostic features. Debug certificates may differ across runs; use the private signing setup below for future upgrades.
 
 ## Test 1 — service and events
 
@@ -30,3 +30,9 @@ Android's public [onMotionEvent](https://developer.android.com/reference/android
 References: [Kustom SEND_VAR](https://docs.kustom.rocks/docs/developers/send_variables_broadcast/), [Total Launcher Play package](https://play.google.com/store/apps/details?id=com.ss.launcher2), [KLWP Play package](https://play.google.com/store/apps/details?id=org.kustom.wallpaper).
 
 Build using GitHub Actions or Android SDK 35, Java 17 and Gradle 8.11.1.
+
+## CI validation and signing
+
+CI checks both APKs with unzip, apksigner, zipalign, aapt and an Android 15 emulator install/launch smoke test. These are not a Samsung-device test. No lower target SDK or special install bypass is used.
+
+Optional stable signing: create a private Android signing keystore offline in your own trusted environment. Keep a secure backup. Store its base64 contents and credentials only as GitHub Actions repository secrets named DEPTHBRIDGE_KEYSTORE_B64, DEPTHBRIDGE_STORE_PASSWORD, DEPTHBRIDGE_KEY_ALIAS and DEPTHBRIDGE_KEY_PASSWORD. Never commit the keystore or credentials. The workflow uses secrets on trusted non-PR runs and deletes the temporary keystore after building. Without secrets, Android uses its normal temporary runner debug key. Installing the first stable-signed build may require removal of the older differently signed app. The two variants have separate package identities and should not both have their accessibility service enabled.

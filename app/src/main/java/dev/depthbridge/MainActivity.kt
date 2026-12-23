@@ -61,7 +61,7 @@ class MainActivity : Activity() {
         fun button(label: String, action: () -> Unit) {
             root.addView(Button(this).apply { text = label; setOnClickListener { action() } })
         }
-        root.addView(text("DepthBridge 0.2", 27f))
+        root.addView(text("DepthBridge 0.2.1", 27f))
         root.addView(text("Launcher diagnostics", 20f))
         button("Open Accessibility Settings") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         button("Reset event counters") { Diagnostics.reset(); status.text = Diagnostics.display() }
