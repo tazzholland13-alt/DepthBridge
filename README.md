@@ -1,29 +1,32 @@
-# DepthBridge v0.1 — Total Launcher ↔ KLWP diagnostic
+# DepthBridge v0.2 — Total Launcher ↔ KLWP diagnostic
 
-An experimental, **unverified on-device** Android app that tests whether Total Launcher produces continuous accessibility scroll events and broadcasts the observed values to Kustom Live Wallpaper (KLWP).
+v0.1 was compiled and tested on a phone: KLWP received 500, but Total Launcher gave no scroll events. v0.2 distinguishes enabled settings, actual service connection, and launcher event delivery. This is not a finished parallax engine.
 
-## Build and install
+## Install
 
-The GitHub Actions workflow compiles a debug APK on every push to `main`; download the `DepthBridge-debug-apk` artifact from the workflow run, unzip it, and install the APK. Alternately open the project in Android Studio with Android SDK 35, JDK 17, and Gradle 8.11.1, then build the debug APK.
+Download the ZIP artifact from the successful Android APK workflow run and extract the debug APK. If Android refuses an upgrade because GitHub runners use different debug signing keys, uninstall the old **DepthBridge only**, install v0.2 and enable its accessibility service again. This does not remove Total Launcher or KLWP settings.
 
-## KLWP test
+## Test 1 — service and events
 
-1. Install and launch KLWP and set it as the live wallpaper; use Total Launcher as the home launcher.
-2. Create a KLWP text object with formula `$br(depthbridge,scroll)$`.
-3. Open DepthBridge, tap **Send test value 500 to KLWP**, and confirm the text changes to `500`. If it doesn't, verify KLWP wallpaper is active and Kustom broadcast access isn't blocked by your Android version.
-4. Open Android **Accessibility Settings** and enable **DepthBridge scroll diagnostic** explicitly.
-5. Return to Total Launcher and scroll vertically. Open DepthBridge to see whether any events were received and what `scrollY` looks like.
+1. Open DepthBridge, enable its accessibility service via Android Settings, then return.
+2. Verify **Service enabled in settings: true**, **CONNECTED**, a heartbeat incrementing every two seconds, and package `com.ss.launcher2` installed.
+3. Reset the event counters, go Home, swipe the Total Launcher canvas, then tap an item and try the app drawer separately.
+4. Reopen DepthBridge and compare event breakdown, usable scrollY readings, maxY, deltaY and send counts. A heartbeat with no matching events indicates no qualifying callbacks during the test; a content/click event without scroll events is evidence of partial accessibility exposure. Scroll values may belong to a child view rather than the canvas. Events without the exact launcher package are rejected before recording any event metadata.
+5. If the service is not connected, toggle DepthBridge off/on in Accessibility and retry. Counters are session-local and reset on process termination.
 
-## What this can and cannot establish
+Scroll values are sent to KLWP up to 10 times/sec, with a trailing update so a final position isn't accidentally dropped by rate limiting. The manual 500 test is preserved using the Kustom documented protocol, now explicitly addressed to KLWP (`org.kustom.wallpaper`).
 
-- Manual broadcasting is based on [Kustom's documented protocol](https://docs.kustom.rocks/docs/developers/send_variables_broadcast/). The app uses `org.kustom.action.SEND_VAR`, extras `EXT_NAME`, `VAR_NAME`, `VAR_VALUE`, and extension name `depthbridge`.
-- The accessibility service listens only for `TYPE_VIEW_SCROLLED` events emitted by Android package `com.ss.launcher2`. It does not inspect screen text or request networking privileges.
-- **Critical unknown:** Total Launcher may not emit accessibility scroll events for its free-scrolling home canvas. Even when it does, `scrollY` may represent a child widget's offset or `-1`, not the absolute home-screen position.
-- Broadcast updates are throttled to 10/sec, intentionally. Neither KLWP's receiver nor its rendering throughput has been measured. Do not mistake this prototype for 60 FPS synchronization.
-- This is a diagnostic prototype, not a finished parallax engine or an importable `.klwp` preset.
+## Test 2 — broadcast throughput
 
-## Privacy and troubleshooting
+- Keep the existing KLWP text formula `$br(depthbridge,scroll)$`. Add a separate text object using `$br(depthbridge,bench)$` and save.
+- With the accessibility service connected, select 1, 5, 10, 20 or 30 sends/sec and press Start. Go Home within four seconds.
+- Watch the sequential number for 12 seconds. A screen recording can help assess skipped updates, but display cadence is not an acknowledgement of received broadcasts. Return to DepthBridge for actual sender rate and count. No catch-up bursts occur if the sender falls behind.
+- This measures sender throughput only; receiver/render latency must be observed separately. Benchmark stops automatically, can be cancelled, and stops on service disconnect.
 
-Accessibility access is optional and can be disabled anytime in Android settings. The service is restricted to scroll events attributed to Total Launcher; it cannot retrieve window content (`canRetrieveWindowContent=false`). Data is kept in the app's private preferences for the in-app counters only, and nothing is uploaded. Clearing app storage resets the diagnostics.
+## Motion tracking and privacy
 
-If Total Launcher produces no events, the next step is to test explicit Total Launcher gestures/actions or investigate whether an exposed interface or opt-in plugin can provide scroll progress. A rooted hook would be a separate, more invasive research path.
+Android's public [onMotionEvent](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#onMotionEvent(android.view.MotionEvent)) API (34+) consumes events from requested sources, and touch-exploration-based APIs change input handling. A passive observation setter found in Android 35 source is hidden/test-only, not a supported application API. Neither is used. We do not request touch exploration, window-content access, gesture injection, overlays, key interception, or raw motion sources. No internet permission or disk telemetry. Only selected event types with exact package identity are counted, and numeric scroll fields are read. No text or node content is inspected.
+
+References: [Kustom SEND_VAR](https://docs.kustom.rocks/docs/developers/send_variables_broadcast/), [Total Launcher Play package](https://play.google.com/store/apps/details?id=com.ss.launcher2), [KLWP Play package](https://play.google.com/store/apps/details?id=org.kustom.wallpaper).
+
+Build using GitHub Actions or Android SDK 35, Java 17 and Gradle 8.11.1.

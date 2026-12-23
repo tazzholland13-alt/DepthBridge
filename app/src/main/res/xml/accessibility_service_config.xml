@@ -1,5 +1,5 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeViewScrolled"
+    android:accessibilityEventTypes="typeViewScrolled|typeViewClicked|typeViewLongClicked|typeViewSelected|typeViewFocused|typeWindowStateChanged|typeWindowContentChanged|typeTouchInteractionStart|typeTouchInteractionEnd"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="0"
     android:packageNames="com.ss.launcher2"

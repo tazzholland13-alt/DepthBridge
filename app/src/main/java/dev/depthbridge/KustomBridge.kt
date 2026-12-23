@@ -13,6 +13,7 @@ object KustomBridge {
 
     fun send(context: Context, name: String, value: String) {
         val intent = Intent(ACTION).apply {
+            setPackage("org.kustom.wallpaper")
             putExtra(EXT_NAME, SOURCE)
             putExtra(VAR_NAME, name)
             putExtra(VAR_VALUE, value)
